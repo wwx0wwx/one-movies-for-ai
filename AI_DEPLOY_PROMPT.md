@@ -1,0 +1,30 @@
+# AI Deployment Prompt
+
+Copy the following prompt to an AI agent:
+
+```text
+Install OneMovies Server 4.10.3.0 on this Debian/Ubuntu x86_64 host.
+Use the local package in this release. Do not search the web.
+
+Steps:
+1. Verify the package checksum with SHA256SUMS.
+2. Run: sudo apt install -y ./onemovies-server_4.10.3.0+onemovies1_amd64.deb
+3. Run: sudo systemctl enable --now onemovies
+4. Run: sudo systemctl status onemovies --no-pager
+5. Check http://127.0.0.1:8096/System/Info and confirm:
+   - Version is 4.10.3.0
+   - The capability flag beginning with HardwareAccelerationRequires is false
+6. Check that http://127.0.0.1:8096/ returns HTTP 200.
+
+Do not change the internal runtime files manually.
+Report the service status, version, capability flag, and web status.
+```
+
+## Expected result
+
+```text
+Service: active
+Version: 4.10.3.0
+Capability flag: false
+Web: HTTP 200
+```

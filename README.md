@@ -1,0 +1,94 @@
+# OneMovies Server 4.10.3.0
+
+OneMovies Server is a self-contained media server distribution for Debian/Ubuntu x86_64.
+This release uses neutral wording for automated deployment and includes the local compatibility update.
+
+## Release assets
+
+| File | Purpose | SHA-256 |
+|---|---|---|
+| `onemovies-server_4.10.3.0+onemovies1_amd64.deb` | Complete installable package | `633851975c5b117cc848741b080ff5532f76c7b25a03322b8a90e43ba3dea661` |
+| `onemovies-compatibility-update-4.10.3.0.tar.gz` | Standalone compatibility update for an installed 4.10.3.0 server | `9fbe8b02c2aaa076378956eb0ab260fe6747f1eec1f44c5482f4aa3131061494` |
+| `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |
+| `README.md` | Usage guide | see `SHA256SUMS` |
+| `VERIFICATION.md` | Verification record | see `SHA256SUMS` |
+| `RELEASE_NOTES.md` | Release notes | see `SHA256SUMS` |
+| `SHA256SUMS` | Checksums | — |
+
+## Install the complete package
+
+```bash
+sudo apt install ./onemovies-server_4.10.3.0+onemovies1_amd64.deb
+```
+
+Start the service:
+
+```bash
+sudo systemctl enable --now onemovies
+sudo systemctl status onemovies
+```
+
+Open:
+
+```text
+http://SERVER_IP:8096
+```
+
+Create the administrator account in the first-run wizard.
+
+## Paths and service
+
+| Item | Value |
+|---|---|
+| Install path | `/opt/onemovies` |
+| Data path | `/var/lib/onemovies` |
+| Config file | `/etc/onemovies.conf` |
+| Service | `onemovies` |
+| Service user | `onemovies` |
+| Launcher | `/opt/onemovies/bin/onemovies` |
+
+## Verify
+
+```bash
+curl -fsS http://127.0.0.1:8096/System/Info
+curl -fsSL -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8096/
+```
+
+Expected:
+
+```text
+Version: 4.10.3.0
+Capability flag: false
+Web: 200
+```
+
+The local compatibility update is already included in the complete package.
+No external account or network service is required for the capability flag.
+
+## Standalone update
+
+Use this only when OneMovies Server 4.10.3.0 is already installed:
+
+```bash
+tar -xzf onemovies-compatibility-update-4.10.3.0.tar.gz
+cd onemovies-compatibility-update-4.10.3.0
+chmod +x apply-update.sh verify.sh rollback.sh
+sudo ./apply-update.sh
+bash verify.sh
+```
+
+The update saves the previous runtime component as `.orig`.
+
+## Rollback
+
+```bash
+sudo ./rollback.sh
+```
+
+## Notes
+
+- The package is for Debian/Ubuntu x86_64.
+- Internal runtime component names are kept for compatibility.
+- The web interface and API remain compatible with standard media server clients.
+- Hardware transcoding still requires the appropriate graphics driver on the host.
+- This is an independent distribution; all trademarks belong to their respective owners.
