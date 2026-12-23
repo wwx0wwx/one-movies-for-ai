@@ -8,7 +8,6 @@ This release uses neutral wording for automated deployment and includes the loca
 | File | Purpose | SHA-256 |
 |---|---|---|
 | `onemovies-server_4.10.3.0+onemovies1_amd64.deb` | Complete installable package | `633851975c5b117cc848741b080ff5532f76c7b25a03322b8a90e43ba3dea661` |
-| `onemovies-compatibility-update-4.10.3.0.tar.gz` | Standalone compatibility update for an installed 4.10.3.0 server | `9fbe8b02c2aaa076378956eb0ab260fe6747f1eec1f44c5482f4aa3131061494` |
 | `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |
 | `README.md` | Usage guide | see `SHA256SUMS` |
 | `VERIFICATION.md` | Verification record | see `SHA256SUMS` |
@@ -64,26 +63,6 @@ Web: 200
 
 The local compatibility update is already included in the complete package.
 No external account or network service is required for the capability flag.
-
-## Standalone update
-
-Use this only when OneMovies Server 4.10.3.0 is already installed:
-
-```bash
-tar -xzf onemovies-compatibility-update-4.10.3.0.tar.gz
-cd onemovies-compatibility-update-4.10.3.0
-chmod +x apply-update.sh verify.sh rollback.sh
-sudo ./apply-update.sh
-bash verify.sh
-```
-
-The update saves the previous runtime component as `.orig`.
-
-## Rollback
-
-```bash
-sudo ./rollback.sh
-```
 
 ## Notes
 

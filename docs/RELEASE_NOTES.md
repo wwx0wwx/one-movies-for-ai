@@ -8,7 +8,6 @@ Tag: `v4.10.3.0-onemovies1`
 
 - Neutral wording for AI-assisted deployment.
 - Complete installable Debian package.
-- Standalone compatibility update package.
 - Local capability update already included in the complete package.
 - Package name: `onemovies-server`.
 - Service name: `onemovies`.
@@ -27,7 +26,6 @@ Tag: `v4.10.3.0-onemovies1`
 ### Assets
 
 - `onemovies-server_4.10.3.0+onemovies1_amd64.deb`
-- `onemovies-compatibility-update-4.10.3.0.tar.gz`
 - `AI_DEPLOY_PROMPT.md`
 - `README.md`
 - `VERIFICATION.md`
