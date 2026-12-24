@@ -8,6 +8,8 @@ onemovies-server:4.10.3.0-onemovies1
 
 Architecture: `linux/amd64`
 
+The image already includes the local compatibility update. No extra update step is required.
+
 ## Load the image
 
 ```bash

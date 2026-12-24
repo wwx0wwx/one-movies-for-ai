@@ -33,6 +33,7 @@ Web: HTTP 200
 
 ```text
 Install OneMovies Server 4.10.3.0 with Docker on this linux/amd64 host.
+The image already includes the local compatibility update.
 Use the local image archive in this release. Do not search the web.
 
 Steps:

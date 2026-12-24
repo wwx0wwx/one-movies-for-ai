@@ -58,6 +58,8 @@ Support status = true
 Web = HTTP 200
 ```
 
+The Docker image contains the same integrated runtime component as the `.deb` package.
+
 ## Notes
 
 - Verification covers service startup, the capability flag, support status, and the web page.
