@@ -8,6 +8,7 @@ Tag: `v4.10.3.0-onemovies1`
 
 - Neutral wording for AI-assisted deployment.
 - Complete installable Debian package.
+- Docker image tarball for `docker load`.
 - Local capability update already included in the complete package.
 - Package name: `onemovies-server`.
 - Service name: `onemovies`.
@@ -26,6 +27,9 @@ Tag: `v4.10.3.0-onemovies1`
 ### Assets
 
 - `onemovies-server_4.10.3.0+onemovies1_amd64.deb`
+- `onemovies-server-docker-4.10.3.0-onemovies1-amd64.tar.gz`
+- `DOCKER_README.md`
+- `docker-compose.yml`
 - `AI_DEPLOY_PROMPT.md`
 - `README.md`
 - `VERIFICATION.md`

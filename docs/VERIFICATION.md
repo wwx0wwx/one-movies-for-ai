@@ -46,8 +46,21 @@ GET /
 HTTP 200
 ```
 
+## Docker verification
+
+The Docker image was built on `linux/amd64` and tested locally:
+
+```text
+Image: onemovies-server:4.10.3.0-onemovies1
+Version = 4.10.3.0
+Capability flag = false
+Support status = true
+Web = HTTP 200
+```
+
 ## Notes
 
 - Verification covers service startup, the capability flag, support status, and the web page.
+- Docker verification used a fresh `/config` volume.
 - No GPU was available on the test host, so hardware transcoding was not exercised.
 - The package metadata and user-facing documentation use neutral wording.
