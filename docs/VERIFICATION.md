@@ -5,23 +5,31 @@
 - Date: 2026-12-23 UTC
 - System: Ubuntu 26.04 x86_64
 - OneMovies Server: 4.10.3.0
-- Package: `onemovies-server_4.10.3.0+onemovies1_amd64.deb`
+- Package: `onemovies-server_4.10.3.0+onemovies2_amd64.deb`
 
 ## Package
 
 ```text
 Package: onemovies-server
-Version: 4.10.3.0+onemovies1
+Version: 4.10.3.0+onemovies2
 Architecture: amd64
 Service: onemovies
 Install path: /opt/onemovies
 Data path: /var/lib/onemovies
 ```
 
-## Runtime component
+## Runtime components
 
 ```text
-SHA-256: 97f3127d716f54f654ee12064d6ae8b88226eefde7bf9efda7b788602ad55a84
+Runtime component 1: 5e8200185ef125b50ca7db3d95fb2a3b59032beeb7147ebbe728f2e15856afc1
+Runtime component 2: a612bcc5cf5069a9818cb160686fb8c91d42dca2f1f889fe1cee37d5396ca261
+Runtime component 3: 54b5dbb44c7244dc751b09f4cfd0b2bb355610ab7966fb862c32cbf6aeba1f40
+```
+
+Method coverage:
+
+```text
+OK: 7 methods verified
 ```
 
 ## Startup verification
@@ -51,7 +59,7 @@ HTTP 200
 The Docker image was built on `linux/amd64` and tested locally:
 
 ```text
-Image: onemovies-server:4.10.3.0-onemovies1
+Image: onemovies-server:4.10.3.0-onemovies2
 Version = 4.10.3.0
 Capability flag = false
 Support status = true
@@ -59,6 +67,7 @@ Web = HTTP 200
 ```
 
 The Docker image contains the same integrated runtime component as the `.deb` package.
+The Docker image also passes the 7-method check.
 
 ## Notes
 
