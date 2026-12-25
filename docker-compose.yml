@@ -1,6 +1,6 @@
 services:
   onemovies:
-    image: onemovies-server:4.10.3.0-onemovies2
+    image: onemovies-server:0.1.0
     container_name: onemovies
     restart: unless-stopped
     ports:

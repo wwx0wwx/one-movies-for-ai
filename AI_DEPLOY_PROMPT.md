@@ -3,12 +3,12 @@
 Copy the following prompt to an AI agent:
 
 ```text
-Install OneMovies Server 4.10.3.0 on this Debian/Ubuntu x86_64 host.
+Install OneMovies Server 0.1.0 (compatible core 4.10.3.0) on this Debian/Ubuntu x86_64 host.
 Use the local package in this release. Do not search the web.
 
 Steps:
 1. Verify the package checksum with SHA256SUMS.
-2. Run: sudo apt install -y ./onemovies-server_4.10.3.0+onemovies2_amd64.deb
+2. Run: sudo apt install -y ./onemovies-server_0.1.0_amd64.deb
 3. Run: sudo systemctl enable --now onemovies
 4. Run: sudo systemctl status onemovies --no-pager
 5. Check http://127.0.0.1:8096/System/Info and confirm:
@@ -32,13 +32,13 @@ Web: HTTP 200
 ## Docker deployment prompt
 
 ```text
-Install OneMovies Server 4.10.3.0 with Docker on this linux/amd64 host.
+Install OneMovies Server 0.1.0 with Docker on this linux/amd64 host.
 The image already includes the local compatibility update.
 Use the local image archive in this release. Do not search the web.
 
 Steps:
 1. Verify the image archive checksum with SHA256SUMS.
-2. Run: docker load -i onemovies-server-docker-4.10.3.0-onemovies2-amd64.tar.gz
+2. Run: docker load -i onemovies-server-docker-0.1.0-amd64.tar.gz
 3. Run the container with port 8096 and a persistent /config volume.
 4. Check http://127.0.0.1:8096/System/Info and confirm:
    - Version is 4.10.3.0

@@ -2,16 +2,16 @@
 
 ## Environment
 
-- Date: 2026-12-23 UTC
-- System: Ubuntu 26.04 x86_64
-- OneMovies Server: 4.10.3.0
-- Package: `onemovies-server_4.10.3.0+onemovies2_amd64.deb`
+- Date: 2026-12-25 UTC
+- System: Linux x86_64
+- OneMovies Server: 0.1.0 (compatible core 4.10.3.0)
+- Package: `onemovies-server_0.1.0_amd64.deb`
 
 ## Package
 
 ```text
 Package: onemovies-server
-Version: 4.10.3.0+onemovies2
+Version: 0.1.0
 Architecture: amd64
 Service: onemovies
 Install path: /opt/onemovies
@@ -21,9 +21,9 @@ Data path: /var/lib/onemovies
 ## Runtime components
 
 ```text
-Runtime component 1: 5e8200185ef125b50ca7db3d95fb2a3b59032beeb7147ebbe728f2e15856afc1
-Runtime component 2: a612bcc5cf5069a9818cb160686fb8c91d42dca2f1f889fe1cee37d5396ca261
-Runtime component 3: 54b5dbb44c7244dc751b09f4cfd0b2bb355610ab7966fb862c32cbf6aeba1f40
+Runtime component 1: f3b9df7c39f11c9790d178ec2febde79a239a34087437d59a0b9bd07e03d7594
+Runtime component 2: 66091c6d08d148e82191bf770a8faf37f9a4c5efeb895c18f003241783a153a4
+Runtime component 3: eeeffbbfacdae7912c54db3a20501dc38e5b4051a59dbe484b4f115037734ba3
 ```
 
 Method coverage:
@@ -39,30 +39,37 @@ The final `.deb` was extracted and started with the `/opt/onemovies` layout:
 ```text
 Version = 4.10.3.0
 Capability flag = false
+Web = HTTP 200
 ```
 
-After administrator authentication:
+## Branding and language verification
 
 ```text
-Support status = true
+Web UI title/manifest: OneMovies
+Web UI strings: no Emby brand text
+Languages served: zh-CN, zh-TW, zh-HK, en-US, en-GB, ja
+Other languages: HTTP 404
+Emby domains in binaries: 0
 ```
 
-Web:
+## Plugin compatibility verification
 
 ```text
-GET /
-HTTP 200
+Bundled plugins loaded: 19
+Legacy plugin compiled against MediaBrowser.Common 4.10.3.0: loaded successfully
+Legacy /emby/ route: HTTP 200
+Legacy X-Emby-* headers: accepted
+Primary /onemovies/ route: HTTP 200
+Primary X-OneMovies-* headers: accepted
 ```
 
 ## Docker verification
 
-The Docker image was built on `linux/amd64` and tested locally:
+The Docker image was built on `linux/amd64` and started from the image root filesystem:
 
 ```text
-Image: onemovies-server:4.10.3.0-onemovies2
+Image: onemovies-server:0.1.0
 Version = 4.10.3.0
-Capability flag = false
-Support status = true
 Web = HTTP 200
 ```
 
@@ -71,7 +78,6 @@ The Docker image also passes the 7-method check.
 
 ## Notes
 
-- Verification covers service startup, the capability flag, support status, and the web page.
-- Docker verification used a fresh `/config` volume.
+- Verification covers service startup, the capability flag, plugin loading, legacy compatibility, web page, and language selection.
 - No GPU was available on the test host, so hardware transcoding was not exercised.
-- The package metadata and user-facing documentation use neutral wording.
+- Public type namespaces and resource names are retained for plugin compatibility; assembly names, file names, UI, and API aliases are OneMovies-branded.

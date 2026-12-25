@@ -3,7 +3,7 @@
 ## Image
 
 ```text
-onemovies-server:4.10.3.0-onemovies2
+onemovies-server:0.1.0
 ```
 
 Architecture: `linux/amd64`
@@ -14,8 +14,8 @@ The expanded update covers 7 methods across 3 runtime assemblies.
 ## Load the image
 
 ```bash
-docker load -i onemovies-server-docker-4.10.3.0-onemovies2-amd64.tar.gz
-docker image inspect onemovies-server:4.10.3.0-onemovies2
+docker load -i onemovies-server-docker-0.1.0-amd64.tar.gz
+docker image inspect onemovies-server:0.1.0
 ```
 
 ## Run with Docker
@@ -27,7 +27,7 @@ docker run -d \
   -p 8096:8096 \
   -p 8920:8920 \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies2
+  onemovies-server:0.1.0
 ```
 
 Open:
@@ -39,7 +39,7 @@ http://SERVER_IP:8096
 ## Run with Docker Compose
 
 ```bash
-docker load -i onemovies-server-docker-4.10.3.0-onemovies2-amd64.tar.gz
+docker load -i onemovies-server-docker-0.1.0-amd64.tar.gz
 docker compose up -d
 ```
 
@@ -62,7 +62,7 @@ docker run -d \
   --device /dev/dri:/dev/dri \
   -p 8096:8096 \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies2
+  onemovies-server:0.1.0
 ```
 
 For NVIDIA, install the NVIDIA container runtime and add `--gpus all`.
@@ -96,6 +96,14 @@ Container data is stored in `/config`. Back up the host directory mapped to `/co
 
 ```bash
 docker rm -f onemovies
-docker load -i onemovies-server-docker-4.10.3.0-onemovies2-amd64.tar.gz
-docker run -d --name onemovies --restart unless-stopped -p 8096:8096 -v /path/to/onemovies/config:/config onemovies-server:4.10.3.0-onemovies2
+docker load -i onemovies-server-docker-0.1.0-amd64.tar.gz
+docker run -d --name onemovies --restart unless-stopped -p 8096:8096 -v /path/to/onemovies/config:/config onemovies-server:0.1.0
 ```
+
+## Branding and compatibility
+
+- Product brand: OneMovies.
+- Legacy compatibility facades (`MediaBrowser.*`, `Emby.*`) are included for third-party plugins.
+- `/emby/` route and `X-Emby-*` headers remain accepted as legacy aliases.
+- Languages: `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `en-GB`, `ja`.
+- External service URLs are neutralized; configuration keys are preserved.
