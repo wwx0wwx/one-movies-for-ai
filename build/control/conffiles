@@ -1,0 +1,4 @@
+/etc/onemovies.conf
+/etc/firewalld/services/onemovies.xml
+/etc/init/onemovies.conf
+/etc/init.d/onemovies

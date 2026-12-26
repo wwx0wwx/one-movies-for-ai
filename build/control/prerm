@@ -1,0 +1,31 @@
+#! /bin/sh
+# prerm script for onemovies-server
+#
+# see: dh_installdeb(1)
+
+set -e
+
+case "$1" in
+  remove|upgrade|deconfigure)
+    if command -v systemctl > /dev/null 2>&1 && [ -d /run/systemd/system ]; then
+      systemctl stop onemovies || true
+      systemctl disable onemovies || true
+    elif [ -x /etc/init.d/onemovies ]; then
+      /etc/init.d/onemovies stop || true
+    fi
+    ;;
+
+  failed-upgrade)
+    ;;
+
+  *)
+    echo "prerm called with unknown argument \`$1'" >&2
+    exit 1
+    ;;
+esac
+
+
+
+exit 0
+
+# vim: ts=2 sw=2 et:

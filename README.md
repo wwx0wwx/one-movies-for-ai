@@ -1,4 +1,4 @@
-# OneMovies Server 0.1.0
+# OneMovies Server 4.10.3.0+onemovies3
 
 OneMovies Server is a self-contained media server distribution for Debian/Ubuntu x86_64.
 This release is based on the 4.10.3.0 media server core and includes the local compatibility update.
@@ -7,8 +7,8 @@ This release is based on the 4.10.3.0 media server core and includes the local c
 
 | File | Purpose | SHA-256 |
 |---|---|---|
-| `onemovies-server_0.1.0_amd64.deb` | Complete installable package | `a8a9c415d25da3aee8023bcee1c4152a98c0fe99f891acee88ee81a984599ada` |
-| `onemovies-server-docker-0.1.0-amd64.tar.gz` | Docker image (OCI layout) | `f71a24a0bd98b6bbc835529ee21f197d3a5fde8ff1f5ca18f6a0531ba4ea9500` |
+| `onemovies-server_4.10.3.0+onemovies3_amd64.deb` | Complete installable package | `93ae10b7e3290f7286a5b1f4c6d682528cb66f9ea7ce6ad62267ef6f8d6d4feb` |
+| `onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz` | Docker image (OCI layout) | `9b93508f5a3f57c70ac8f4f3c759bbfb6f2c5341934287dd3ef38308af674f5f` |
 | `DOCKER_README.md` | Docker usage guide | see `SHA256SUMS` |
 | `docker-compose.yml` | Docker Compose example | see `SHA256SUMS` |
 | `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |
@@ -20,15 +20,10 @@ This release is based on the 4.10.3.0 media server core and includes the local c
 ## Install the complete package
 
 ```bash
-sudo apt install ./onemovies-server_0.1.0_amd64.deb
+sudo apt install ./onemovies-server_4.10.3.0+onemovies3_amd64.deb
 ```
 
-If you are upgrading from an older package with a higher version number, use:
-
-```bash
-sudo dpkg -i ./onemovies-server_0.1.0_amd64.deb
-```
-
+This version is monotonic over both `4.10.3.0+onemovies2` and `0.1.0`.
 Start the service:
 
 ```bash
@@ -82,7 +77,7 @@ The Docker image already includes the local compatibility update. No extra updat
 Load the image:
 
 ```bash
-docker load -i onemovies-server-docker-0.1.0-amd64.tar.gz
+docker load -i onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz
 ```
 
 Run:
@@ -93,8 +88,10 @@ docker run -d \
   --restart unless-stopped \
   -p 8096:8096 \
   -p 8920:8920 \
+  -p 1900:1900/udp \
+  -p 7359:7359/udp \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:0.1.0
+  onemovies-server:4.10.3.0-onemovies3
 ```
 
 Open:
@@ -109,12 +106,18 @@ See `DOCKER_README.md` for details.
 ## Branding and compatibility
 
 - Product and web UI brand: OneMovies.
+- Logo source: `assets/logo.svg`.
 - Assembly and file names: `OneMovies.*` and `OneMoviesServer`.
 - Legacy compatibility facades: `MediaBrowser.*` and `Emby.*` are kept for third-party plugins.
 - API routes: `/onemovies/` is primary; `/emby/` remains as a legacy alias.
-- API headers: `X-OneMovies-*` is primary; `X-Emby-*` remains accepted.
+- API headers: `X-OneMovies-*` is primary; `X-Emby-*` and `X-MediaBrowser-*` remain accepted.
 - Languages: Chinese (`zh-CN`, `zh-TW`, `zh-HK`), English (`en-US`, `en-GB`), Japanese (`ja`).
-- External service URLs are neutralized; existing configuration keys are preserved.
+- Connect/Premiere/app-store endpoints are intentionally neutralized (`*.invalid`); local accounts and library features do not depend on them.
+
+## Build
+
+Build scripts, control files, and the logo source are included under `build/` and `assets/`.
+See `build/README.md` for the expected layout and build order.
 
 ## Notes
 

@@ -1,0 +1,12 @@
+Package: onemovies-server
+Version: 4.10.3.0+onemovies3
+Architecture: amd64
+Maintainer: OneMovies <wwx0wwx@users.noreply.github.com>
+Installed-Size: 958468
+Homepage: https://github.com/wwx0wwx/one-movies-for-ai
+Section: misc
+Priority: optional
+Conflicts: emby-server
+Replaces: emby-server
+Provides: emby-server (= 4.10.3.0)
+Description: OneMovies Server is a self-contained media server distribution with expanded compatibility updates.

@@ -2,16 +2,16 @@
 
 ## Environment
 
-- Date: 2026-12-25 UTC
+- Date: 2026-12-26 UTC
 - System: Linux x86_64
-- OneMovies Server: 0.1.0 (compatible core 4.10.3.0)
-- Package: `onemovies-server_0.1.0_amd64.deb`
+- OneMovies Server: 4.10.3.0+onemovies3
+- Package: `onemovies-server_4.10.3.0+onemovies3_amd64.deb`
 
 ## Package
 
 ```text
 Package: onemovies-server
-Version: 0.1.0
+Version: 4.10.3.0+onemovies3
 Architecture: amd64
 Service: onemovies
 Install path: /opt/onemovies
@@ -21,9 +21,9 @@ Data path: /var/lib/onemovies
 ## Runtime components
 
 ```text
-Runtime component 1: f3b9df7c39f11c9790d178ec2febde79a239a34087437d59a0b9bd07e03d7594
-Runtime component 2: 66091c6d08d148e82191bf770a8faf37f9a4c5efeb895c18f003241783a153a4
-Runtime component 3: eeeffbbfacdae7912c54db3a20501dc38e5b4051a59dbe484b4f115037734ba3
+Runtime component 1: e66c3c73c3865609b870e01b323c89d6b74e76ea62b00b02720546acaccec78d
+Runtime component 2: ff8cd139f5b7ef1d78060f30a18ea2bbb02ca9fe02081c407f3618d2046dfa89
+Runtime component 3: b15ea0421d80cd6ad68477977a2fa4141737d1e1711ee9db4e5aa161a5c2da64
 ```
 
 Method coverage:
@@ -32,11 +32,12 @@ Method coverage:
 OK: 7 methods verified
 ```
 
-## Startup verification
-
-The final `.deb` was extracted and started with the `/opt/onemovies` layout:
+## Debian startup verification
 
 ```text
+Launcher: UTF-8 without BOM
+systemd Type: exec
+Transient systemd unit: active/running
 Version = 4.10.3.0
 Capability flag = false
 Web = HTTP 200
@@ -46,38 +47,42 @@ Web = HTTP 200
 
 ```text
 Web UI title/manifest: OneMovies
+Logo source: assets/logo.svg
 Web UI strings: no Emby brand text
 Languages served: zh-CN, zh-TW, zh-HK, en-US, en-GB, ja
-Other languages: HTTP 404
-Emby domains in binaries: 0
+Localization/Options: 6 entries
+Assembly metadata: OneMovies
+Win32 version resources: OneMovies LLC
+Plugin thumbnails: OneMovies Guide Data / Studio Images
 ```
 
 ## Plugin compatibility verification
 
 ```text
 Bundled plugins loaded: 19
-Legacy plugin compiled against MediaBrowser.Common 4.10.3.0: loaded successfully
-Legacy /emby/ route: HTTP 200
+Legacy plugin compiled against MediaBrowser.Common: loaded successfully
+Legacy /emby/ route: HTTP 302 -> 200
 Legacy X-Emby-* headers: accepted
-Primary /onemovies/ route: HTTP 200
+Primary /onemovies/ route: HTTP 302 -> 200
 Primary X-OneMovies-* headers: accepted
+Legacy CORS preflight: X-Emby-Token and X-MediaBrowser-Token allowed
 ```
 
 ## Docker verification
 
-The Docker image was built on `linux/amd64` and started from the image root filesystem:
-
 ```text
-Image: onemovies-server:0.1.0
+Image: onemovies-server:4.10.3.0-onemovies3
+OCI image load: successful
+Docker run: successful
 Version = 4.10.3.0
 Web = HTTP 200
+/emby/ = HTTP 302 -> 200
+Localization/Options = 6 entries
+Device icons = HTTP 200
 ```
-
-The Docker image contains the same integrated runtime component as the `.deb` package.
-The Docker image also passes the 7-method check.
 
 ## Notes
 
-- Verification covers service startup, the capability flag, plugin loading, legacy compatibility, web page, and language selection.
+- Verification covers real systemd execution, Docker load/run, s6 startup, plugin loading, legacy compatibility, web page, language selection, and updated assets.
 - No GPU was available on the test host, so hardware transcoding was not exercised.
 - Public type namespaces and resource names are retained for plugin compatibility; assembly names, file names, UI, and API aliases are OneMovies-branded.

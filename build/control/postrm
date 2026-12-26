@@ -1,0 +1,33 @@
+#! /bin/sh
+# postrm script for onemovies-server
+#
+# see: dh_installdeb(1)
+
+set -e
+
+case "$1" in
+  purge)
+    if [ -d /var/lib/onemovies ]; then
+      rm -rf /var/lib/onemovies
+    fi
+    getent passwd onemovies > /dev/null 2>&1 && userdel onemovies
+    getent group onemovies > /dev/null 2>&1 && groupdel onemovies
+    if command -v systemctl > /dev/null 2>&1 && [ -d /run/systemd/system ]; then
+      systemctl daemon-reload || true
+    fi
+    ;;
+
+  remove|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    ;;
+
+  *)
+    echo "postrm called with unknown argument \`$1'" >&2
+    exit 1
+    ;;
+esac
+
+
+
+exit 0
+
+# vim: ts=2 sw=2 et:

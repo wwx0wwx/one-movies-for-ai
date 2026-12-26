@@ -1,41 +1,38 @@
 # Release Notes
 
-## OneMovies Server 0.1.0
+## OneMovies Server 4.10.3.0+onemovies3
 
-Tag: `v0.1.0`
+Tag: `v4.10.3.0-onemovies3`
 
 ### Highlights
 
-- Full OneMovies branding across the web UI, server resources, logs, and package metadata.
-- Assembly and file names migrated to `OneMovies.*` and `OneMoviesServer`.
-- Legacy compatibility facades (`MediaBrowser.*`, `Emby.*`) retained for third-party plugins.
-- Legacy `/emby/` route and `X-Emby-*` headers remain accepted.
-- Public API version remains `4.10.3.0` for client and plugin compatibility.
-- Languages reduced to Chinese (`zh-CN`, `zh-TW`, `zh-HK`), English (`en-US`, `en-GB`), and Japanese (`ja`).
-- External service URLs neutralized; existing configuration keys preserved.
-- Complete installable Debian package and Docker image tarball.
-- Local compatibility update already included; 7 methods across 3 runtime assemblies.
-- Package name: `onemovies-server`.
-- Service name: `onemovies`.
-- Install path: `/opt/onemovies`.
-- Data path: `/var/lib/onemovies`.
-- Service user: `onemovies`.
-- Config file: `/etc/onemovies.conf`.
+- New OneMovies logo generated from `assets/logo.svg`.
+- Fixed Debian systemd startup: launcher is UTF-8 without BOM, unit uses `Type=exec`, and `postinst` verifies `is-active`.
+- Fixed Docker s6 startup: service enters `/` before exec, Docker wrappers use `/`, and Synology detection is corrected.
+- Fixed `/emby/` root route and legacy `X-Emby-*` / `X-MediaBrowser-*` CORS headers.
+- Reduced `/Localization/Options` to the six supported cultures.
+- Fixed application/plugin update metadata and added `plugins.json`.
+- Updated plugin thumbnails, DLNA icons, device icons, and external links.
+- Updated assembly metadata and Win32 version resources to OneMovies.
+- Added build scripts, control files, logo source, and device assets to the repository.
+- Monotonic Debian version over `4.10.3.0+onemovies2` and `0.1.0`.
 
 ### Verification
 
-- Version: `4.10.3.0` (core)
+- Version: `4.10.3.0`
 - Method coverage: `7/7`
 - Capability flag: `false`
 - Web: HTTP 200
 - Bundled plugins: 19 loaded
 - Legacy plugin compatibility: verified with a plugin compiled against the old `MediaBrowser.*` assemblies
 - Languages served: `zh-CN`, `zh-TW`, `zh-HK`, `en-US`, `en-GB`, `ja`
+- Debian systemd transient unit: active
+- Docker image: loaded and run successfully
 
 ### Assets
 
-- `onemovies-server_0.1.0_amd64.deb`
-- `onemovies-server-docker-0.1.0-amd64.tar.gz`
+- `onemovies-server_4.10.3.0+onemovies3_amd64.deb`
+- `onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz`
 - `DOCKER_README.md`
 - `docker-compose.yml`
 - `AI_DEPLOY_PROMPT.md`
