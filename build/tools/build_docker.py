@@ -116,6 +116,13 @@ def build_oci():
             'Env': orig_cfg['config'].get('Env', []),
             'Entrypoint': orig_cfg['config'].get('Entrypoint', ['/init']),
             'WorkingDir': '/',
+            'Healthcheck': {
+                'Test': ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8096/System/Info/Public || exit 1'],
+                'Interval': 30000000000,
+                'Timeout': 5000000000,
+                'StartPeriod': 60000000000,
+                'Retries': 5,
+            },
             'Volumes': orig_cfg['config'].get('Volumes', {'/config': {}}),
             'Labels': {
                 'maintainer': 'OneMovies <wwx0wwx@users.noreply.github.com>',

@@ -8,7 +8,7 @@ This release is based on the 4.10.3.0 media server core and includes the local c
 | File | Purpose | SHA-256 |
 |---|---|---|
 | `onemovies-server_4.10.3.0+onemovies3_amd64.deb` | Complete installable package | `c8d97365aa6ae55acace0bcaada38b6902bf49ca8a27226da72a4773a09b60ad` |
-| `onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz` | Docker image (OCI layout) | `3bd028c7314c72eba3bdf63c2576100801b618bbfee00bb45973f50ceece71aa` |
+| `onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz` | Docker image (OCI layout) | `bdb3f038ff14ba1452fe79731b685f16e9b9a587c473d5cfb526fe3591b60be3` |
 | `DOCKER_README.md` | Docker usage guide | see `SHA256SUMS` |
 | `docker-compose.yml` | Docker Compose example | see `SHA256SUMS` |
 | `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |

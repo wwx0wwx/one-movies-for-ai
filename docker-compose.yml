@@ -1,6 +1,7 @@
 services:
   onemovies:
     image: onemovies-server:4.10.3.0-onemovies3
+    platform: linux/amd64
     container_name: onemovies
     restart: unless-stopped
     ports:
