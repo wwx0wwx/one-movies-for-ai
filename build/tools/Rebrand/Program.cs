@@ -412,6 +412,10 @@ class Program
         {
             PatchLocalizationOptions(asm);
         }
+        if (oldAsmName == "Emby.Ffmpeg.Base")
+        {
+            PatchFilterExtraOptions(asm);
+        }
 
         var newResources = new List<Resource>();
         foreach (var r in mod.Resources)
@@ -613,6 +617,33 @@ class Program
             il.Append(il.Create(OpCodes.Ret));
             Console.WriteLine("  patched PluginSecurityManager.UpdateSupporterKey -> local no-op");
         }
+    }
+
+    static void PatchFilterExtraOptions(AssemblyDefinition asm)
+    {
+        var filterBase = asm.MainModule.GetType("Emby.Ffmpeg.Model.Features.Filters.VideoFilterBase");
+        var addExtraOptions = filterBase?.Methods.FirstOrDefault(x => x.Name == "AddExtraOptions" && x.IsStatic && x.Parameters.Count == 1);
+        if (addExtraOptions == null || !addExtraOptions.HasBody || addExtraOptions.Body.Instructions.Count == 0)
+        {
+            Console.WriteLine("  ffmpeg option patch: VideoFilterBase.AddExtraOptions not found");
+            return;
+        }
+
+        var collectionType = asm.MainModule.GetType("Emby.Ffmpeg.Model.Options.Collections.OptionDefCollection");
+        var copyConstructor = collectionType?.Methods.FirstOrDefault(x =>
+            x.IsConstructor && !x.IsStatic && x.Parameters.Count == 1 && x.Parameters[0].ParameterType.FullName == "System.Collections.Generic.IEnumerable`1<Emby.Ffmpeg.Model.Options.Definitions.OptionDefBase>");
+        if (copyConstructor == null)
+        {
+            Console.WriteLine("  ffmpeg option patch: OptionDefCollection copy constructor not found");
+            return;
+        }
+
+        var il = addExtraOptions.Body.GetILProcessor();
+        var first = addExtraOptions.Body.Instructions[0];
+        il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
+        il.InsertBefore(first, il.Create(OpCodes.Newobj, copyConstructor));
+        il.InsertBefore(first, il.Create(OpCodes.Starg, addExtraOptions.Parameters[0]));
+        Console.WriteLine("  patched VideoFilterBase.AddExtraOptions to copy shared option definitions");
     }
 
     static MethodReference BooleanSetter(ModuleDefinition mod, TypeReference owner, string name)

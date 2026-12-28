@@ -3,7 +3,7 @@
 ## Image
 
 ```text
-onemovies-server:4.10.3.0-onemovies4
+onemovies-server:4.10.3.0-onemovies5
 ```
 
 Architecture: `linux/amd64`
@@ -15,8 +15,8 @@ realtime monitors for newly created libraries.
 ## Load the image
 
 ```bash
-docker load -i onemovies-server-docker-4.10.3.0-onemovies4-amd64.tar.gz
-docker image inspect onemovies-server:4.10.3.0-onemovies4
+docker load -i onemovies-server-docker-4.10.3.0-onemovies5-amd64.tar.gz
+docker image inspect onemovies-server:4.10.3.0-onemovies5
 ```
 
 ## Run with Docker
@@ -30,7 +30,7 @@ docker run -d \
   -p 1900:1900/udp \
   -p 7359:7359/udp \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies4
+  onemovies-server:4.10.3.0-onemovies5
 ```
 
 Open:
@@ -42,7 +42,7 @@ http://SERVER_IP:8096
 ## Run with Docker Compose
 
 ```bash
-docker load -i onemovies-server-docker-4.10.3.0-onemovies4-amd64.tar.gz
+docker load -i onemovies-server-docker-4.10.3.0-onemovies5-amd64.tar.gz
 docker compose up -d
 ```
 
@@ -67,7 +67,7 @@ docker run -d \
   --device /dev/dri:/dev/dri \
   -p 8096:8096 \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies4
+  onemovies-server:4.10.3.0-onemovies5
 ```
 
 For NVIDIA, install the NVIDIA container runtime and add `--gpus all`.
@@ -104,11 +104,11 @@ Container data is stored in `/config`. Back up the host directory mapped to `/co
 
 ```bash
 docker rm -f onemovies
-docker load -i onemovies-server-docker-4.10.3.0-onemovies4-amd64.tar.gz
+docker load -i onemovies-server-docker-4.10.3.0-onemovies5-amd64.tar.gz
 docker run -d --name onemovies --restart unless-stopped \
   -p 8096:8096 -p 8920:8920 -p 1900:1900/udp -p 7359:7359/udp \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies4
+  onemovies-server:4.10.3.0-onemovies5
 ```
 
 ## Branding and compatibility

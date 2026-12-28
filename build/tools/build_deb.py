@@ -4,7 +4,7 @@ ROOT = os.environ.get('ONEMOVIES_BUILD_ROOT', '/home/onemovies-rebrand')
 BUILD = os.path.join(ROOT, 'work/build')
 DATA = os.path.join(ROOT, 'work/data')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = '4.10.3.0+onemovies4'
+VERSION = '4.10.3.0+onemovies5'
 PKG = f'onemovies-server_{VERSION}_amd64.deb'
 
 def patch_text(path, replacements):
