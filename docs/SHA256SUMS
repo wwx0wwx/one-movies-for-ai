@@ -39,7 +39,7 @@ f794fb16a3484facc8b184c997aade5a9bdbb10c98eb13ad298639f2fe138d3a  ./build/tools/
 32bf83d53801c8dc21d4b2ca96db843e2adea6b00beff58e40ce319423a9e1b3  ./build/tools/build_docker.py
 2309fd6e496212b126d0e0536fc6c30e18299270202721953eee21a998e9c79b  ./build/tools/build_system.py
 fe36abde36e255a7f9301d9d5be06baf0f55d5a80f60e22a1d6a71a37f10e332  ./build/tools/process_web.py
-a441ac2fb8cd07b70c73135daad2fac671f9d0c752df812c4b514a79801aeb11  ./build/tools/publish_github.sh
+63424248bfdf587aef86d8d96022feb2112273f733dd9394618c3cecbda68e65  ./build/tools/publish_github.sh
 127358f4ab9fe00169f1fc6d659213893d407364a7e0d567b77d683a2e51dad3  ./docker-compose.yml
 06fcae050ed4eb4a69f272b820ba3b1adfed25b87f8e783f51b4a7bcfe57abad  ./docs/RELEASE_NOTES.md
 3d634578d32f290849b560db855a5a4e818556b1bc4c32b32872ae80cf4a8f26  ./docs/VERIFICATION.md
