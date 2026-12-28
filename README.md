@@ -1,4 +1,4 @@
-# OneMovies Server 4.10.3.0+onemovies3
+# OneMovies Server 4.10.3.0+onemovies4
 
 OneMovies Server is a self-contained media server distribution for Debian/Ubuntu x86_64.
 This release is based on the 4.10.3.0 media server core and includes the local compatibility update.
@@ -7,8 +7,8 @@ This release is based on the 4.10.3.0 media server core and includes the local c
 
 | File | Purpose | SHA-256 |
 |---|---|---|
-| `onemovies-server_4.10.3.0+onemovies3_amd64.deb` | Complete installable package | `c8d97365aa6ae55acace0bcaada38b6902bf49ca8a27226da72a4773a09b60ad` |
-| `onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz` | Docker image (OCI layout) | `bdb3f038ff14ba1452fe79731b685f16e9b9a587c473d5cfb526fe3591b60be3` |
+| `onemovies-server_4.10.3.0+onemovies4_amd64.deb` | Complete installable package | `2ea851e57b4639474e63f9f0907492bd793f00c4a0cb610644d0b9ff731069c2` |
+| `onemovies-server-docker-4.10.3.0-onemovies4-amd64.tar.gz` | Docker image (OCI layout) | `139ae9bbee99232a343c96868e8ba5df08da87c2554383671df3a98f573e9118` |
 | `DOCKER_README.md` | Docker usage guide | see `SHA256SUMS` |
 | `docker-compose.yml` | Docker Compose example | see `SHA256SUMS` |
 | `AI_DEPLOY_PROMPT.md` | Ready-to-use prompt for an AI deployment agent | see `SHA256SUMS` |
@@ -20,7 +20,7 @@ This release is based on the 4.10.3.0 media server core and includes the local c
 ## Install the complete package
 
 ```bash
-sudo apt install ./onemovies-server_4.10.3.0+onemovies3_amd64.deb
+sudo apt install ./onemovies-server_4.10.3.0+onemovies4_amd64.deb
 ```
 
 This version is monotonic over both `4.10.3.0+onemovies2` and `0.1.0`.
@@ -68,7 +68,14 @@ Web: 200
 The public API version remains `4.10.3.0` for client and plugin compatibility.
 The local compatibility update is already included in the complete package.
 No external account or network service is required for the capability flag.
-The expanded update covers 7 methods across 3 runtime assemblies, including media encoding and cinema mode components.
+Premiere capabilities are reported locally as unlocked and the Web dashboard no
+longer depends on the neutralized registration service.
+
+This release fixes:
+
+- Debian control archives that could fail installation with an `init.d` directory error.
+- Realtime monitoring for libraries created after the server starts.
+- The remaining "Get OneMovies Premiere" prompt on an unlocked server.
 
 ## Docker install
 
@@ -77,7 +84,7 @@ The Docker image already includes the local compatibility update. No extra updat
 Load the image:
 
 ```bash
-docker load -i onemovies-server-docker-4.10.3.0-onemovies3-amd64.tar.gz
+docker load -i onemovies-server-docker-4.10.3.0-onemovies4-amd64.tar.gz
 ```
 
 Run:
@@ -91,7 +98,7 @@ docker run -d \
   -p 1900:1900/udp \
   -p 7359:7359/udp \
   -v /path/to/onemovies/config:/config \
-  onemovies-server:4.10.3.0-onemovies3
+  onemovies-server:4.10.3.0-onemovies4
 ```
 
 Open:

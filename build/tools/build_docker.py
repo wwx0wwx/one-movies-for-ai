@@ -6,8 +6,8 @@ ROOTFS = os.path.join(ROOT, 'work/docker-rootfs')
 BUILD_APP = os.path.join(ROOT, 'work/build/opt/onemovies')
 OUT_DIR = os.path.join(ROOT, 'work/docker-new')
 DIST = os.path.join(ROOT, 'dist')
-PACKAGE_VERSION = '4.10.3.0+onemovies3'
-VERSION = '4.10.3.0-onemovies3'
+PACKAGE_VERSION = '4.10.3.0+onemovies4'
+VERSION = '4.10.3.0-onemovies4'
 TAG = f'onemovies-server:{VERSION}'
 OUT_TAR = os.path.join(DIST, f'onemovies-server-docker-{VERSION}-amd64.tar.gz')
 

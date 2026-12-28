@@ -4,7 +4,7 @@ ROOT = os.environ.get('ONEMOVIES_BUILD_ROOT', '/home/onemovies-rebrand')
 BUILD = os.path.join(ROOT, 'work/build')
 DATA = os.path.join(ROOT, 'work/data')
 DIST = os.path.join(ROOT, 'dist')
-VERSION = '4.10.3.0+onemovies3'
+VERSION = '4.10.3.0+onemovies4'
 PKG = f'onemovies-server_{VERSION}_amd64.deb'
 
 def patch_text(path, replacements):
@@ -104,7 +104,12 @@ Languages: Chinese (zh-CN, zh-TW, zh-HK), English (en-US, en-GB), Japanese (ja).
     # DEBIAN control
     debian = os.path.join(BUILD, 'DEBIAN')
     if os.path.exists(debian): shutil.rmtree(debian)
-    shutil.copytree(os.path.join(ROOT, 'work/control'), debian)
+    shutil.copytree(
+        os.path.join(ROOT, 'work/control'),
+        debian,
+        symlinks=True,
+        ignore=shutil.ignore_patterns('init.d'),
+    )
     ctrl = os.path.join(debian, 'control')
     text = open(ctrl, encoding='utf-8').read()
     text = re.sub(r'^Version: .*$', f'Version: {VERSION}', text, flags=re.M)

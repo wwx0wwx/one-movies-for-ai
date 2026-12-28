@@ -2,87 +2,91 @@
 
 ## Environment
 
-- Date: 2026-12-26 UTC
-- System: Linux x86_64
-- OneMovies Server: 4.10.3.0+onemovies3
-- Package: `onemovies-server_4.10.3.0+onemovies3_amd64.deb`
+- Date: 2026-12-28 UTC
+- System: Debian GNU/Linux 12 (bookworm), x86_64
+- OneMovies Server: 4.10.3.0+onemovies4
+- Debian package: `onemovies-server_4.10.3.0+onemovies4_amd64.deb`
 
-## Package
-
-```text
-Package: onemovies-server
-Version: 4.10.3.0+onemovies3
-Architecture: amd64
-Service: onemovies
-Install path: /opt/onemovies
-Data path: /var/lib/onemovies
-```
-
-## Runtime components
+## Package installation
 
 ```text
-Runtime component 1: e66c3c73c3865609b870e01b323c89d6b74e76ea62b00b02720546acaccec78d
-Runtime component 2: ff8cd139f5b7ef1d78060f30a18ea2bbb02ca9fe02081c407f3618d2046dfa89
-Runtime component 3: b15ea0421d80cd6ad68477977a2fa4141737d1e1711ee9db4e5aa161a5c2da64
+dpkg control archive: plain files only
+dpkg install: successful
+systemd unit: enabled
+ActiveState=active
+SubState=running
+MainPID present
+Type=exec
+Restart=on-failure
+UMask=0077
+User=onemovies
+Group=onemovies
 ```
 
-Method coverage:
+## Premiere unlock verification
+
+Authenticated API responses from the installed server:
 
 ```text
-OK: 7 methods verified
+HardwareAccelerationRequiresPremiere = false
+IsMBSupporter = true
+Plugins/RegistrationRecords/themes.IsRegistered = true
+Plugins/RegistrationRecords/themes.IsValid = true
+Plugins/RegistrationRecords/themes.IsTrial = false
+Registrations/themes.IsRegistered = true
 ```
 
-## Debian startup verification
+The served Web client contains the local registration completion path and no
+longer waits for `mb3admin.onemovies.invalid` during normal dashboard checks.
+
+## Library monitor verification
+
+The monitor delay was set to 10 seconds through `System/Configuration`.
 
 ```text
-Launcher: UTF-8 without BOM
-systemd Type: exec
-Transient systemd unit: active/running
-Version = 4.10.3.0
-Capability flag = false
-Web = HTTP 200
+Fresh home-video library:
+  initial file: recognized
+  added file: recognized after 10.11 seconds
+  removed file: removed after 10.11 seconds
+
+Fresh movie library:
+  initial file: recognized
+  added file: recognized after 10.11 seconds
+  removed file: removed after 10.11 seconds
 ```
 
-## Branding and language verification
+The server was not restarted between library creation and the add/remove
+checks. Logs record a new `FileSystemWatcher` for each physical library folder.
+
+## Branding verification
 
 ```text
-Web UI title/manifest: OneMovies
-Logo source: assets/logo.svg
-Web UI strings: no Emby brand text
-Languages served: zh-CN, zh-TW, zh-HK, en-US, en-GB, ja
-Localization/Options: 6 entries
-Assembly metadata: OneMovies
-Win32 version resources: OneMovies LLC
-Plugin thumbnails: OneMovies Guide Data / Studio Images
+/home/logo_a.svg
+/tmp/docker4-logo.svg
+6b1133b6a01bf10f69cdcc907412635dc9aa90b232655cc6b1863d999e49f281
 ```
 
-## Plugin compatibility verification
-
-```text
-Bundled plugins loaded: 19
-Legacy plugin compiled against MediaBrowser.Common: loaded successfully
-Legacy /emby/ route: HTTP 302 -> 200
-Legacy X-Emby-* headers: accepted
-Primary /onemovies/ route: HTTP 302 -> 200
-Primary X-OneMovies-* headers: accepted
-Legacy CORS preflight: X-Emby-Token and X-MediaBrowser-Token allowed
-```
+Both files have the same SHA-256 value.
 
 ## Docker verification
 
 ```text
-Image: onemovies-server:4.10.3.0-onemovies3
-OCI image load: successful
-Docker run: successful
-Version = 4.10.3.0
-Web = HTTP 200
-/emby/ = HTTP 302 -> 200
-Localization/Options = 6 entries
-Device icons = HTTP 200
+Image: onemovies-server:4.10.3.0-onemovies4
+Architecture: amd64
+Status: running
+Health: healthy
+WorkingDir: /
+Version: 4.10.3.0
+IsMBSupporter: true
+HardwareAccelerationRequiresPremiere: false
+/emby/: HTTP 302 -> 200
+/onemovies/: HTTP 302 -> 200
+Supported cultures: zh-CN, zh-TW, zh-HK, en-GB, en-US, ja
 ```
 
 ## Notes
 
-- Verification covers real systemd execution, Docker load/run, s6 startup, plugin loading, legacy compatibility, web page, language selection, and updated assets.
-- No GPU was available on the test host, so hardware transcoding was not exercised.
-- Public type namespaces and resource names are retained for plugin compatibility; assembly names, file names, UI, and API aliases are OneMovies-branded.
+- Public type namespaces and resource names remain unchanged for plugin
+  compatibility.
+- Hardware transcoding requires a suitable host GPU and driver and was not part
+  of these three regression checks.

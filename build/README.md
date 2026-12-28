@@ -33,4 +33,4 @@ python3 tools/build_docker.py
 
 The build uses `/home/logo_a.svg` as the OneMovies logo source by default.
 Set `ONEMOVIES_LOGO` to use another SVG. The generated release is
-`4.10.3.0+onemovies3` (`v4.10.3.0-onemovies3` on GitHub).
+`4.10.3.0+onemovies4` (`v4.10.3.0-onemovies4` on GitHub).

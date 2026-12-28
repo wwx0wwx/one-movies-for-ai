@@ -93,6 +93,18 @@ def process_web(system_dir):
         for fn in filenames:
             if os.path.splitext(fn)[1].lower() in text_exts:
                 process_text_file(os.path.join(dirpath, fn))
+    # The dashboard's device-registration check normally posts to the external
+    # mb3admin service. OneMovies grants those rights on the server, so complete
+    # the client-side check locally instead of contacting the neutralized domain.
+    connection_manager = os.path.join(
+        web, 'modules', 'onemovies-apiclient', 'connectionmanager.js'
+    )
+    if os.path.exists(connection_manager):
+        s = open(connection_manager, encoding='utf-8-sig').read()
+        needle = 'ConnectionManager.prototype.getRegistrationInfo=function(feature,apiClient,options,signal){'
+        if needle in s:
+            s = s.replace(needle, needle + 'return Promise.resolve();', 1)
+            open(connection_manager, 'w', encoding='utf-8-sig').write(s)
     # Point the dashboard API link at the local OpenAPI document.
     dash = os.path.join(web, 'dashboard', 'dashboard.js')
     if os.path.exists(dash):

@@ -405,6 +405,8 @@ class Program
             PatchPluginLoader(asm);
             PatchAuthorizationCompatibility(asm);
             PatchLoggerPrivateHeaders(asm);
+            PatchPremiereAccess(asm);
+            PatchLibraryMonitor(asm);
         }
         if (oldAsmName == "Emby.Api")
         {
@@ -545,6 +547,235 @@ class Program
             }
         }
         Console.WriteLine("  patched LoggerUtils.PrivateHeaders for OneMovies/Emby/MediaBrowser tokens");
+    }
+
+    static void PatchPremiereAccess(AssemblyDefinition asm)
+    {
+        var mod = asm.MainModule;
+        var security = mod.GetTypes().FirstOrDefault(x => x.FullName == "Emby.Server.Implementations.Security.PluginSecurityManager");
+        if (security == null)
+        {
+            Console.WriteLine("  premiere patch: PluginSecurityManager not found");
+            return;
+        }
+
+        var fromResultOpen = mod.ImportReference(
+            typeof(Task).GetMethods().Single(x => x.Name == nameof(Task.FromResult) && x.IsGenericMethodDefinition));
+
+        var isSupporter = security.Methods.FirstOrDefault(x => x.Name == "IsSupporter");
+        if (isSupporter?.ReturnType is GenericInstanceType supporterTask)
+        {
+            isSupporter.Body = new MethodBody(isSupporter);
+            var il = isSupporter.Body.GetILProcessor();
+            il.Append(il.Create(OpCodes.Ldc_I4_1));
+            var fromResult = new GenericInstanceMethod(fromResultOpen);
+            fromResult.GenericArguments.Add(supporterTask.GenericArguments[0]);
+            il.Append(il.Create(OpCodes.Call, fromResult));
+            il.Append(il.Create(OpCodes.Ret));
+            Console.WriteLine("  patched PluginSecurityManager.IsSupporter -> true");
+        }
+
+        var getStatus = security.Methods.FirstOrDefault(x => x.Name == "GetRegistrationStatus" && x.Parameters.Count == 2);
+        if (getStatus?.ReturnType is GenericInstanceType registrationTask)
+        {
+            var recordType = registrationTask.GenericArguments[0];
+            getStatus.Body = new MethodBody(getStatus);
+            var il = getStatus.Body.GetILProcessor();
+            var ctor = new MethodReference(".ctor", mod.TypeSystem.Void, recordType) { HasThis = true };
+            var setRegistered = BooleanSetter(mod, recordType, "set_IsRegistered");
+            var setValid = BooleanSetter(mod, recordType, "set_IsValid");
+            var setTrial = BooleanSetter(mod, recordType, "set_IsTrial");
+            il.Append(il.Create(OpCodes.Newobj, ctor));
+            il.Append(il.Create(OpCodes.Dup));
+            il.Append(il.Create(OpCodes.Ldc_I4_1));
+            il.Append(il.Create(OpCodes.Callvirt, setRegistered));
+            il.Append(il.Create(OpCodes.Dup));
+            il.Append(il.Create(OpCodes.Ldc_I4_1));
+            il.Append(il.Create(OpCodes.Callvirt, setValid));
+            il.Append(il.Create(OpCodes.Dup));
+            il.Append(il.Create(OpCodes.Ldc_I4_0));
+            il.Append(il.Create(OpCodes.Callvirt, setTrial));
+            var fromResult = new GenericInstanceMethod(fromResultOpen);
+            fromResult.GenericArguments.Add(recordType);
+            il.Append(il.Create(OpCodes.Call, fromResult));
+            il.Append(il.Create(OpCodes.Ret));
+            Console.WriteLine("  patched PluginSecurityManager.GetRegistrationStatus -> unlocked");
+        }
+
+        var updateKey = security.Methods.FirstOrDefault(x => x.Name == "UpdateSupporterKey");
+        if (updateKey != null)
+        {
+            var completedTask = mod.ImportReference(
+                typeof(Task).GetProperty(nameof(Task.CompletedTask))!.GetMethod!);
+            updateKey.Body = new MethodBody(updateKey);
+            var il = updateKey.Body.GetILProcessor();
+            il.Append(il.Create(OpCodes.Call, completedTask));
+            il.Append(il.Create(OpCodes.Ret));
+            Console.WriteLine("  patched PluginSecurityManager.UpdateSupporterKey -> local no-op");
+        }
+    }
+
+    static MethodReference BooleanSetter(ModuleDefinition mod, TypeReference owner, string name)
+    {
+        var setter = new MethodReference(name, mod.TypeSystem.Void, owner) { HasThis = true };
+        setter.Parameters.Add(new ParameterDefinition(mod.TypeSystem.Boolean));
+        return setter;
+    }
+
+    static void PatchLibraryMonitor(AssemblyDefinition asm)
+    {
+        var mod = asm.MainModule;
+        var monitor = mod.GetTypes().FirstOrDefault(x => x.FullName == "Emby.Server.Implementations.IO.LibraryMonitor");
+        if (monitor == null)
+        {
+            Console.WriteLine("  library monitor patch: LibraryMonitor not found");
+            return;
+        }
+
+        var itemAdded = monitor.Methods.FirstOrDefault(x => x.Name == "LibraryManager_ItemAdded" && x.Parameters.Count == 2);
+        var isEnabled = monitor.Methods.FirstOrDefault(x => x.Name == "IsLibraryMonitorEnabaled");
+        var startWatching = monitor.Methods.FirstOrDefault(x => x.Name == "StartWatchingItems" && x.Parameters.Count == 1);
+        if (itemAdded == null || isEnabled == null || startWatching == null)
+        {
+            Console.WriteLine("  library monitor patch: required methods not found");
+            return;
+        }
+
+        var enabledCalls = isEnabled.Body.Instructions
+            .Select(x => x.Operand).OfType<MethodReference>().ToList();
+        var getLibraryOptions = enabledCalls.FirstOrDefault(x => x.Name == "GetLibraryOptions" && x.Parameters.Count == 0);
+        var getRealtime = enabledCalls.FirstOrDefault(x => x.Name == "get_EnableRealtimeMonitor");
+        if (getLibraryOptions == null || getRealtime == null)
+        {
+            Console.WriteLine("  library monitor patch: option accessors not found");
+            return;
+        }
+
+        var eventType = itemAdded.Parameters[1].ParameterType;
+        var eventDef = eventType.Resolve();
+        var getParent = eventDef.Properties.First(x => x.Name == "Parent").GetMethod;
+        var getItem = eventDef.Properties.First(x => x.Name == "Item").GetMethod;
+        var getCollectionFolders = eventDef.Properties.First(x => x.Name == "CollectionFolders").GetMethod;
+        var baseItemType = mod.ImportReference(getParent.ReturnType);
+        var controllerModule = baseItemType.Resolve().Module;
+        var aggregateType = mod.ImportReference(controllerModule.GetType("MediaBrowser.Controller.Entities.AggregateFolder"));
+        var collectionFolderType = mod.ImportReference(controllerModule.GetType("MediaBrowser.Controller.Entities.CollectionFolder"));
+
+        var shouldMonitor = new MethodDefinition(
+            "ShouldStartWatchingAddedFolder",
+            MethodAttributes.Private | MethodAttributes.HideBySig,
+            mod.TypeSystem.Boolean);
+        shouldMonitor.Parameters.Add(new ParameterDefinition("e", ParameterAttributes.None, eventType));
+        var foldersLocal = new VariableDefinition(mod.ImportReference(getCollectionFolders.ReturnType));
+        var indexLocal = new VariableDefinition(mod.TypeSystem.Int32);
+        var folderLocal = new VariableDefinition(collectionFolderType);
+        shouldMonitor.Body.Variables.Add(foldersLocal);
+        shouldMonitor.Body.Variables.Add(indexLocal);
+        shouldMonitor.Body.Variables.Add(folderLocal);
+        shouldMonitor.Body.InitLocals = true;
+        var hil = shouldMonitor.Body.GetILProcessor();
+        var parentIsAggregate = hil.Create(OpCodes.Isinst, aggregateType);
+        var loadFolders = hil.Create(OpCodes.Ldarg_1);
+        var foldersReady = hil.Create(OpCodes.Ldloc, foldersLocal);
+        var loop = hil.Create(OpCodes.Ldloc, indexLocal);
+        var body = hil.Create(OpCodes.Ldloc, foldersLocal);
+        var next = hil.Create(OpCodes.Ldloc, indexLocal);
+        hil.Append(hil.Create(OpCodes.Ldarg_1));
+        hil.Append(hil.Create(OpCodes.Callvirt, mod.ImportReference(getParent)));
+        hil.Append(parentIsAggregate);
+        hil.Append(hil.Create(OpCodes.Brtrue, loadFolders));
+        hil.Append(hil.Create(OpCodes.Ldc_I4_0));
+        hil.Append(hil.Create(OpCodes.Ret));
+        hil.Append(loadFolders);
+        hil.Append(hil.Create(OpCodes.Callvirt, mod.ImportReference(getCollectionFolders)));
+        hil.Append(hil.Create(OpCodes.Stloc, foldersLocal));
+        hil.Append(foldersReady);
+        hil.Append(hil.Create(OpCodes.Brtrue, loop));
+        hil.Append(hil.Create(OpCodes.Ldc_I4_0));
+        hil.Append(hil.Create(OpCodes.Ret));
+        hil.Append(hil.Create(OpCodes.Ldc_I4_0));
+        hil.Append(hil.Create(OpCodes.Stloc, indexLocal));
+        hil.Append(loop);
+        hil.Append(hil.Create(OpCodes.Ldloc, foldersLocal));
+        hil.Append(hil.Create(OpCodes.Ldlen));
+        hil.Append(hil.Create(OpCodes.Conv_I4));
+        hil.Append(hil.Create(OpCodes.Blt, body));
+        hil.Append(hil.Create(OpCodes.Ldc_I4_0));
+        hil.Append(hil.Create(OpCodes.Ret));
+        hil.Append(body);
+        hil.Append(hil.Create(OpCodes.Ldloc, indexLocal));
+        hil.Append(hil.Create(OpCodes.Ldelem_Ref));
+        hil.Append(hil.Create(OpCodes.Isinst, collectionFolderType));
+        hil.Append(hil.Create(OpCodes.Stloc, folderLocal));
+        hil.Append(hil.Create(OpCodes.Ldloc, folderLocal));
+        hil.Append(hil.Create(OpCodes.Brfalse, next));
+        hil.Append(hil.Create(OpCodes.Ldloc, folderLocal));
+        hil.Append(hil.Create(OpCodes.Callvirt, getLibraryOptions));
+        hil.Append(hil.Create(OpCodes.Callvirt, getRealtime));
+        hil.Append(hil.Create(OpCodes.Brfalse, next));
+        hil.Append(hil.Create(OpCodes.Ldc_I4_1));
+        hil.Append(hil.Create(OpCodes.Ret));
+        hil.Append(next);
+        hil.Append(hil.Create(OpCodes.Ldc_I4_1));
+        hil.Append(hil.Create(OpCodes.Add));
+        hil.Append(hil.Create(OpCodes.Stloc, indexLocal));
+        hil.Append(hil.Create(OpCodes.Br, loop));
+        monitor.Methods.Add(shouldMonitor);
+
+        itemAdded.Body = new MethodBody(itemAdded);
+        var il = itemAdded.Body.GetILProcessor();
+        var end = il.Create(OpCodes.Ret);
+        il.Append(il.Create(OpCodes.Ldarg_0));
+        il.Append(il.Create(OpCodes.Ldarg_1));
+        il.Append(il.Create(OpCodes.Call, shouldMonitor));
+        il.Append(il.Create(OpCodes.Brfalse, end));
+        il.Append(il.Create(OpCodes.Ldarg_0));
+        il.Append(il.Create(OpCodes.Ldc_I4_1));
+        il.Append(il.Create(OpCodes.Newarr, baseItemType));
+        il.Append(il.Create(OpCodes.Dup));
+        il.Append(il.Create(OpCodes.Ldc_I4_0));
+        il.Append(il.Create(OpCodes.Ldarg_1));
+        il.Append(il.Create(OpCodes.Callvirt, mod.ImportReference(getItem)));
+        il.Append(il.Create(OpCodes.Stelem_Ref));
+        il.Append(il.Create(OpCodes.Call, startWatching));
+        il.Append(il.Create(OpCodes.Pop));
+        il.Append(end);
+        Console.WriteLine("  patched LibraryMonitor.ItemAdded to start newly added library folders");
+
+        var manager = mod.GetTypes().FirstOrDefault(x => x.FullName == "Emby.Server.Implementations.Library.LibraryManager");
+        var addPhysicalFolderId = manager?.Methods.FirstOrDefault(x =>
+            x.Name == "AddPhysicalFolderId" && x.IsStatic && x.Parameters.Count == 2 &&
+            x.Parameters[0].ParameterType.FullName == "MediaBrowser.Controller.Entities.CollectionFolder");
+        if (addPhysicalFolderId == null || !addPhysicalFolderId.HasBody)
+        {
+            Console.WriteLine("  library monitor patch: AddPhysicalFolderId not found");
+            return;
+        }
+
+        var getOptions = collectionFolderType.Resolve().Methods.FirstOrDefault(x =>
+            x.Name == "GetLibraryOptions" && x.Parameters.Count == 0);
+        var updateOptions = collectionFolderType.Resolve().Methods.FirstOrDefault(x =>
+            x.Name == "UpdateLibraryOptions" && x.Parameters.Count == 1);
+        if (getOptions == null || updateOptions == null)
+        {
+            Console.WriteLine("  library monitor patch: CollectionFolder option methods not found");
+            return;
+        }
+        var lastReturn = addPhysicalFolderId.Body.Instructions.Last(x => x.OpCode == OpCodes.Ret);
+        var insert = addPhysicalFolderId.Body.GetILProcessor().Create(OpCodes.Ldarg_0);
+        addPhysicalFolderId.Body.GetILProcessor().InsertBefore(lastReturn, insert);
+        var cur = insert;
+        foreach (var ins in new[]
+        {
+            addPhysicalFolderId.Body.GetILProcessor().Create(OpCodes.Ldarg_0),
+            addPhysicalFolderId.Body.GetILProcessor().Create(OpCodes.Callvirt, mod.ImportReference(getOptions)),
+            addPhysicalFolderId.Body.GetILProcessor().Create(OpCodes.Callvirt, mod.ImportReference(updateOptions)),
+        })
+        {
+            addPhysicalFolderId.Body.GetILProcessor().InsertAfter(cur, ins);
+            cur = ins;
+        }
+        Console.WriteLine("  patched LibraryManager.AddPhysicalFolderId to refresh monitor registrations");
     }
 
     static void PatchLocalizationOptions(AssemblyDefinition asm)
